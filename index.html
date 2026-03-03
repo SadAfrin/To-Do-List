@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Functional To-Do List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-indigo-200 to-purple-300 min-h-screen flex items-center justify-center p-4 font-sans text-gray-800">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-lg p-6 md:p-8">
+        
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl font-bold">To-Do List</h1>
+            <p class="text-gray-500 mt-2 text-sm">Manage your tasks effortlessly.</p>
+        </header>
+
+        <div class="flex flex-col sm:flex-row gap-2 mb-6">
+            <input 
+                id="taskInput"
+                type="text" 
+                placeholder="Add a new task..." 
+                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+            >
+            <button 
+                id="addBtn"
+                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition-colors shadow-sm"
+            >
+                Add
+            </button>
+        </div>
+
+        <ul id="taskList" class="space-y-3">
+            </ul>
+
+        <div class="mt-8 pt-6 border-t border-gray-100 flex justify-between items-center text-sm text-gray-500">
+            <span id="taskCount">0 tasks remaining</span>
+            <button id="clearAll" class="hover:text-red-500 transition-colors">Clear All</button>
+        </div>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const taskList = document.getElementById('taskList');
+        const taskCount = document.getElementById('taskCount');
+        const clearAll = document.getElementById('clearAll');
+
+        function updateCount() {
+            const count = taskList.querySelectorAll('li').length;
+            taskCount.innerText = `${count} task${count !== 1 ? 's' : ''} remaining`;
+        }
+
+        function addTask() {
+            const text = taskInput.value.trim();
+            if (text === "") return; // Don't add empty tasks
+
+            const li = document.createElement('li');
+            li.className = "flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200 group animate-in fade-in duration-300";
+            
+            li.innerHTML = `
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" class="w-5 h-5 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer" onchange="toggleTask(this)">
+                    <span class="text-gray-700 transition-all">${text}</span>
+                </div>
+                <button onclick="this.parentElement.remove(); updateCount();" class="text-red-400 hover:text-red-600 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                    Delete
+                </button>
+            `;
+
+            taskList.appendChild(li);
+            taskInput.value = ""; // Clear input
+            updateCount();
+        }
+
+        function toggleTask(checkbox) {
+            const span = checkbox.nextElementSibling;
+            if (checkbox.checked) {
+                span.classList.add('line-through', 'text-gray-400');
+            } else {
+                span.classList.remove('line-through', 'text-gray-400');
+            }
+        }
+
+        // Event Listeners
+        addBtn.addEventListener('click', addTask);
+
+        // Allow pressing "Enter" to add task
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        clearAll.addEventListener('click', () => {
+            taskList.innerHTML = "";
+            updateCount();
+        });
+    </script>
+</body>
+</html>
